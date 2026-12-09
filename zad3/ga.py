@@ -3,7 +3,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-
 x = [0, 3, 6, 7, 15, 10, 16, 5, 8, 1.5]
 y = [1, 2, 1, 4.5, -1, 2.5, 11, 6, 9, 12]
 CITIES = ["Wrocław", "Łódź", "Kraków", "Kielce", "Mielec",
@@ -18,7 +17,7 @@ def distance(a, b):
 def route_length(route):
     total = 0
     for i in range(N):
-        total += distance(route[i], route[(i + 1) % N])  # % N coming back to start city
+        total += distance(route[i], route[(i + 1) % N])
     return total
 
 

@@ -34,7 +34,7 @@ def near_neighbour():
         route.append(nearest)
     return ga.route_length(route)
 
-
+# builds one route for one ant
 def b_route(attractiveness):
     start = random.randrange(N)
     route = [start]
@@ -48,7 +48,7 @@ def b_route(attractiveness):
         unvisited.remove(next_city)
     return route
 
-
+# put pherom on route after ant pass
 def deposit_pheromone(pheromone, route, amount):
     for i in range(N):
         a = route[i]
@@ -56,19 +56,22 @@ def deposit_pheromone(pheromone, route, amount):
         pheromone[a][b] += amount
         pheromone[b][a] += amount
 
-
+# optimzation
 def ant_colony(variant, alpha, beta, rho, n_ants, n_routes=N_ROUT):
     if variant == "maxmin":
         init_pherom = 1 / (rho * near_neighbour())
     else:
         init_pherom = n_ants / near_neighbour()
+
     pheromone = [[init_pherom] * N for _ in range(N)]
 
     best_route = None
     best_length = float("inf")
+    # result hist
     history = []
 
     for iteration in range(n_routes // n_ants):
+        # attr matrix
         attractiveness = [[0] * N for _ in range(N)]
         for a in range(N):
             for b in range(N):
@@ -78,15 +81,17 @@ def ant_colony(variant, alpha, beta, rho, n_ants, n_routes=N_ROUT):
 
         routes = []
         for ant in range(n_ants):
+            # ant builds route
             route = b_route(attractiveness)
             length = ga.route_length(route)
             routes.append(route)
             if length < best_length:
                 best_length = length
                 best_route = route
+            #     after each ant
             history.append(best_length)
 
-
+        # pheromone vapor
         for a in range(N):
             for b in range(N):
                 pheromone[a][b] *= 1 - rho
@@ -95,8 +100,8 @@ def ant_colony(variant, alpha, beta, rho, n_ants, n_routes=N_ROUT):
         if variant == "maxmin":
 
             iteration_best = min(routes, key=ga.route_length)
-            deposit_pheromone(pheromone, iteration_best,
-                           1 / ga.route_length(iteration_best))
+            deposit_pheromone(pheromone, iteration_best, 1 / ga.route_length(iteration_best))
+            # max pher amout
             tau_max = 1 / (rho * best_length)
             tau_min = tau_max / (2 * N)
             for a in range(N):
@@ -109,13 +114,12 @@ def ant_colony(variant, alpha, beta, rho, n_ants, n_routes=N_ROUT):
             for route in routes:
                 deposit_pheromone(pheromone, route, 1 / ga.route_length(route))
             if variant == "elitarny":
-                deposit_pheromone(pheromone, best_route,
-                               n_ants / 4 / best_length)
+                deposit_pheromone(pheromone, best_route, n_ants / 4 / best_length)
 
     return best_length, best_route, history
 
 
-
+#  b force
 def find_optimum():
     shortest = float("inf")
     for rest in itertools.permutations(range(1, N)):
@@ -154,6 +158,7 @@ def test_aco(variant, alpha, beta, rho, n_ants, seeds, optimum):
         length, route, history = ant_colony(variant, alpha, beta, rho, n_ants)
         results.append(length)
         histories.append(history)
+    #     each el 1 route - 1 ant
     return statistics(results, histories, optimum, 1), np.mean(histories, axis=0)
 
 
@@ -190,8 +195,7 @@ def tune_parameters(optimum):
         for alpha in [0.5, 1, 2]:
             for beta in [1, 2, 3, 5]:
                 for rho in [0.1, 0.5, 0.9]:
-                    result, history = test_aco(variant, alpha, beta, rho, 20,
-                                                 range(20), optimum)
+                    result, history = test_aco(variant, alpha, beta, rho, 20, range(20), optimum)
                     result["wariant"] = variant
                     result["alfa"] = alpha
                     result["beta"] = beta
